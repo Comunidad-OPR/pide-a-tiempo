@@ -18,7 +18,7 @@ Normalmente pides cuando ves que queda poquito, y mientras llega el pedido sigue
 <picture><source media="(max-width: 600px)" srcset="arte/pide-a-tiempo-instala-cel.webp"><img src="arte/pide-a-tiempo-instala.webp" width="100%" alt="Tres pasos: descarga el ZIP, prende Code execution and file creation y súbela en Plugins, Add, Upload plugin."></picture>
 
 1. [Descarga el ZIP](https://github.com/Comunidad-OPR/pide-a-tiempo/releases/latest/download/pide-a-tiempo.zip) y no lo descomprimas.
-2. Entra a [claude.ai](https://claude.ai) desde tu computadora. En **Settings > Capabilities**, prende **Code execution and file creation**.
+2. Entra a [claude.ai](https://claude.ai) desde tu computadora. En **Settings > Capabilities**, prende **Code execution and file creation** (en algunas cuentas se llama **Create and edit files**).
 3. Abre **Plugins > Add > Upload plugin** y sube el ZIP. Si tu menú dice **Customize**, entra a **Skills**, toca **+**, **Create skill** y **Upload a skill**.
 
 Luego abre un chat, sube tus ventas y tus existencias, y escribe:
