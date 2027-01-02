@@ -50,6 +50,7 @@ Con esos archivos de ejemplo, contado al 19 de diciembre:
 | Croqueta adulto 20 kg | 14 | 5 días y tarda 6 | 25 | **92, ya** |
 | Premios de res 200 g | 31 | 6 días y tarda 9 | 54 | **180, ya** |
 | Croqueta cachorro 10 kg | 26 | 20 días | 17 | 31, esta semana |
+| Correa retráctil | 11 | 30 días | 9 | 12, esta semana |
 
 También te dice cuánto dinero necesitas para lo urgente y te deja [un Excel](ejemplos/que-pedir.xlsx).
 

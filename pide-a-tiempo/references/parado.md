@@ -2,7 +2,7 @@
 
 Usa esta parte cuando la pregunta es qué no se mueve, cuánto dinero hay ahí o qué dejar de comprar.
 
-La idea que sostiene todo: la mercancía que no se vende no se ve como un gasto, porque ahí está, pero es dinero que hace falta para surtir lo que sí se vende.
+La mercancía que no se vende no se ve como un gasto, porque ahí está, pero es dinero que hace falta para surtir lo que sí se vende.
 
 ## 1. Consigue los dos archivos
 

@@ -11,7 +11,7 @@ from opr_datos import (AVISO_FECHAS, CANTIDAD, FECHA, PRODUCTO, Problema, cargar
 
 EXISTENCIAS = {
     "producto": PRODUCTO,
-    "existencia": ["existencia", "existencias", "stock", "tengo", "quedan", "inventario", "cantidad", "hay"],
+    "existencia": ["existencia", "existencias", "stock", "piezas", "tengo", "quedan", "inventario", "cantidad", "hay"],
     "entrega": ["dias de entrega", "dias entrega", "entrega", "tarda", "dias que tarda", "lead time", "tiempo de entrega"],
     "camino": ["en camino", "pedido pendiente", "por llegar", "ya pedido", "camino"],
     "minimo": ["compra minima", "minimo de compra", "pedido minimo", "minimo"],

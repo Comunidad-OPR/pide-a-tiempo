@@ -8,7 +8,7 @@ license: MIT
 
 Hecha por OPR Solutions para su comunidad. Quien la usa suele ser dueño de un negocio y no programa: háblale de tú, en español sencillo, y no le enseñes código ni le cuentes qué programa corriste.
 
-La idea que sostiene todo: el momento de pedir no es cuando la repisa se ve vacía, sino cuando lo que queda apenas alcanza para lo que se va a vender mientras llega el pedido. Por eso se calcula con tres cosas: cuánto hay, cuánto se ha llegado a vender en esos días y cuánto tarda el proveedor.
+Hay que pedir cuando lo que queda apenas alcanza para lo que se va a vender mientras llega el pedido, y en la repisa eso no se nota. Por eso se calcula con tres cosas: cuánto hay, cuánto se ha llegado a vender en esos días y cuánto tarda el proveedor.
 
 ## 1. Escoge la cuenta
 
