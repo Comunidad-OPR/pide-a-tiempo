@@ -22,7 +22,7 @@ Hay que pedir cuando lo que queda apenas alcanza para lo que se va a vender mien
 Para `revisar` hacen falta **dos archivos**:
 
 - **Ventas:** fecha, producto y cantidad. De preferencia, los últimos cuatro meses.
-- **Existencias:** producto, cuánto hay hoy y cuántos días tarda en llegar. Si también dice piezas por caja, compra mínima (en piezas, o en pesos con el signo $) o lo que viene en camino, se toma en cuenta, y con el costo también sabe cuánto dinero necesita.
+- **Existencias:** producto, cuánto hay hoy y cuántos días tarda en llegar. Si también dice piezas por caja, compra mínima (en piezas, o en pesos con el signo $), lo que viene en camino o una columna "Vida útil" en días (un número, como 7; con ella no se pide más de lo que se vende antes de que se eche a perder, salvo que la caja o la compra mínima obliguen, y entonces se avisa), se toma en cuenta, y con el costo también sabe cuánto dinero necesita.
 
 Úsalos tal como vienen. Si te pega texto o te manda fotos, pásalo a un CSV con esas columnas y pregunta al final lo que no se lea. Si no ha subido nada, pide los dos archivos, o ofrécele empezar con el producto que más se le acaba y la cuenta rápida.
 
@@ -41,9 +41,11 @@ python3 scripts/pedidos.py temporada --vendido 300 --crecimiento 20 --tengo 60
 | Opción de `revisar` | Cuándo |
 |---|---|
 | `--entrega 8` | El archivo no dice los días y la persona te dio un número para todos. |
-| `--cubrir 15` | Quiere comprar para otra cantidad de días. Si no lo dice, son 30, y se lo dices. |
+| `--cubrir 7` | Para cuántos días comprar. Si no lo dice son 30. Si vende cosas que se echan a perder (flor, comida fresca), usa cada cuántos días pide, o 7 si no lo sabes. Di siempre para cuántos días calculaste y que lo puede cambiar. |
 | `--hoy AAAA-MM-DD` | Contó sus existencias en un día distinto a la última venta del archivo. |
 | `--orden dma` o `--orden mda` | Las fechas se leen de dos formas y ya te aclaró cuál es. |
+
+**Lo que se echa a perder.** Si por los nombres o por lo que cuenta vende algo que caduca (flor, comida fresca, lácteos), pregúntale al final cuántos días le dura cada cosa, sin detener la primera cuenta. Si el archivo ya trae la columna "Vida útil", no preguntes. Cuando conteste, agrega esa columna en una copia de las existencias, con los días de cada producto (vacía en lo que no caduca), y vuelve a correr. Así lo que no caduca se sigue comprando para los días normales. `--cubrir` cambia los días de todos los productos: úsalo mientras no sabes cuánto duran.
 
 En `temporada`, si el producto se le acabó el año pasado, agrega `--dias-con-producto` y `--dias-temporada`. Lo que vendió no es todo lo que le pidieron, y sin ese ajuste volvería a quedarse corto.
 
@@ -55,8 +57,9 @@ Lee en el resultado `avisos`, `falta_saber_cuanto_tarda_el_proveedor`, `sin_vent
 
 1. **Una frase con lo urgente:** qué hay que pedir hoy, y cuál se acaba antes de que llegue el pedido.
 2. **Una tabla:** producto, cuánto tienes, para cuántos días te alcanza, pide cuando te queden, cuánto pedir. Primero "pide ya", luego "pide esta semana". De los que van bien, di solo cuántos son.
-3. **Lo que hay que confirmar**, si hay algo: días de entrega que faltan, nombres distintos, fechas.
-4. **El Excel**, y un solo siguiente paso.
+3. **Para cuántos días calculaste**, a la vista y no solo en el Excel: "calculado para 30 días; si se echa a perder, dime cuánto dura" (con el número de días que usaste).
+4. **Lo que hay que confirmar**, si hay algo: días de entrega que faltan, nombres distintos, fechas.
+5. **El Excel**, y un solo siguiente paso.
 
 En la cuenta rápida contesta en dos renglones: el número y de dónde sale ("cinco al día por ocho días son cuarenta").
 

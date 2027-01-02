@@ -2,6 +2,7 @@
 """Cuándo volver a pedir cada producto y cuánto. Hecho por OPR Solutions, licencia MIT."""
 import argparse
 import math
+import re
 import sys
 from collections import defaultdict
 from datetime import date, timedelta
@@ -22,6 +23,38 @@ EXISTENCIAS = {
 
 def arriba(n, multiplo):
     return math.ceil(n / multiplo - 1e-9) * multiplo
+
+
+# La vida útil se busca por encabezado exacto: "Fecha fin de vida útil" o "Vida útil (meses)" no son días que dura
+VIDA = {"vida util", "vida util dias", "vida util en dias", "dias de vida", "dias de vida util", "cuanto dura", "cuanto dura dias",
+        "dias que dura", "cuantos dias dura", "dura dias", "duracion dias", "caducidad dias", "dias de caducidad"}
+
+
+def vidas(crudo, avisos):
+    """{número de renglón: valor de su columna de vida útil}, en la tabla que escogió `cargar`."""
+    titulos = crudo["encabezado"]
+    enc = [llano(c) for c in titulos]
+    col = next((j for j, e in enumerate(enc) if e in VIDA), None)
+    if col is None:
+        for j, e in enumerate(enc):
+            if re.search(r"\b(vida|dura|duracion|caducidad|caduca)\b", e):
+                avisos.append(f"No usé la columna «{titulos[j]}». Si dice cuánto dura cada cosa, llámala «Vida útil» y escribe días.")
+        return {}
+    return {n: f[col] for n, f in enumerate(crudo["filas"], 1) if len(f) > col}
+
+
+def los_dias(n):
+    return "el 1 día" if n == 1 else f"los {n} días"
+
+
+def dias_de_vida(v):
+    """Un número de días, o None si no se entiende (una fecha, "6 meses" o "5 a 7" no se adivinan)."""
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        n = v
+    else:
+        m = re.fullmatch(r"\s*(\d+(?:[.,]\d{1,2})?)\s*(?:d[ií]as?)?\s*", str(v), re.I)  # "1,095" no se adivina
+        n = float(m[1].replace(",", ".")) if m else 0
+    return int(n) if n >= 1 else None
 
 
 def revisar(a):
@@ -49,7 +82,9 @@ def revisar(a):
 
     sin_convertir = []
     productos, faltan_dias, sin_ventas = [], [], []
-    renglones, _ = cargar(a.existencias, EXISTENCIAS, ["producto", "existencia"])
+    crudo = {}
+    renglones, _ = cargar(a.existencias, EXISTENCIAS, ["producto", "existencia"], crudo=crudo)
+    duran = vidas(crudo, avisos)
     for r in renglones:
         clave, nombre = llano(r["producto"]), str(r["producto"] or "").strip()
         if not clave:
@@ -77,9 +112,29 @@ def revisar(a):
         punto = math.ceil(max(serie) * L if len(serie) < L else max(max(ventanas), diario * L))
         camino = leer_total(r.get("camino")) or 0
         cuento = tengo + camino
-        faltan = (cuento - punto) / diario
+        # lo que se echa a perder no se compra para más días de los que dura, y lo que sobra de eso no cuenta como existencia
+        anotado, dura, tope = duran.get(r["_renglon"]), None, None
+        if anotado not in (None, "") and str(anotado).strip():
+            dura = dias_de_vida(anotado)
+            if not dura:
+                avisos.append(f"{nombre}: no entendí cuánto dura («{anotado}»). Escríbelo en días, por ejemplo 7.")
+        cubre = min(a.cubrir, dura) if dura else a.cubrir
+        sirve = cuento
+        if dura:
+            alcanza_a_vender = math.ceil(diario * dura - 1e-9)
+            if tengo > alcanza_a_vender:
+                avisos.append(f"{nombre}: tienes más de lo que vendes en {los_dias(dura)} que dura. Puede echarse a perder; sácalo primero.")
+            en_mano = min(tengo, alcanza_a_vender)
+            sirve = en_mano + camino  # lo que viene llega fresco: cuenta completo contra lo que puedes pedir
+            tope = max(math.ceil(diario * dura - camino - max(en_mano - diario * L, 0) - 1e-9), 0)
+        faltan = (sirve - punto) / diario
+        toca = hoy + timedelta(days=max(int(faltan), 0))
         pedir = 0
-        if faltan <= 7:
+        if tope == 0:  # ya está cubierto lo que se alcanza a vender: pedir más sería tirarlo, pero la fecha no se mueve
+            hay = f"lo que tienes ({tengo:g}) y lo que viene en camino ({camino:g})" if camino else f"lo que tienes ({tengo:g})"
+            luego = f"; vuelve a hacer la cuenta el {toca:%d/%m/%Y}" if toca > hoy and faltan <= 7 else ""
+            avisos.append(f"{nombre}: con {hay} cubres lo que vendes en {los_dias(dura)} que dura. No pidas más por ahora{luego}.")
+        if faltan <= 7 and tope != 0:
             minimo = leer_total(r.get("minimo")) or 0
             if "$" in str(r.get("minimo") or ""):  # mínimo de compra en pesos, no en piezas
                 if costo:
@@ -87,21 +142,29 @@ def revisar(a):
                 else:
                     sin_convertir.append(nombre)
                     minimo = 0
-            pedir = max(punto + diario * a.cubrir - cuento, minimo, 1)
-            pedir = int(arriba(pedir, leer_total(r.get("multiplo")) or 1))
+            falta = punto + diario * cubre - sirve
+            if tope is not None:
+                falta = min(falta, tope)
+            pedir = int(arriba(max(falta, minimo, 1), leer_total(r.get("multiplo")) or 1))
+            if tope is not None and pedir > tope:
+                avisos.append(f"{nombre}: la caja o la compra mínima te obliga a pedir {pedir}. Es más de lo que necesitas "
+                              f"para {los_dias(dura)} que dura. Puede sobrarte.")
         productos.append({
             "producto": nombre, "estado": "pide ya" if faltan <= 0 else "pide esta semana" if faltan <= 7 else "vas bien",
             "tienes": tengo, "en_camino": camino, "pide_cuando_te_queden": punto, "cuanto_pedir": pedir,
             "vendes_al_dia": round(diario, 2), "lo_mas_que_vendiste_mientras_llega": math.ceil(max(ventanas)),
-            "tarda_en_llegar": L, "te_alcanza_para_dias": round(tengo / diario),
-            "se_acaba_antes_de_que_llegue": tengo / diario < L and not camino,
-            "te_toca_pedir_el": str(hoy + timedelta(days=max(int(faltan), 0))), "poca_historia": pocos,
+            "tarda_en_llegar": L, "cubre_dias": cubre, "dura_dias": dura, "te_alcanza_para_dias": min(round(tengo / diario), dura) if dura else round(tengo / diario),
+            "se_acaba_antes_de_que_llegue": min(tengo / diario, dura or L) < L and not camino,
+            "te_toca_pedir_el": str(toca), "poca_historia": pocos,
             "cuesta_el_pedido": round(pedir * costo, 2) if costo is not None else None})
     if not productos and not faltan_dias:
         raise Problema("Ningún producto de tus existencias aparece en tus ventas. Revisa que se llamen igual en los dos.")
     orden = {"pide ya": 0, "pide esta semana": 1, "vas bien": 2}
     productos.sort(key=lambda p: (orden[p["estado"]], p["te_alcanza_para_dias"]))
     en_lista = {llano(r["producto"]) for r in renglones}
+    if any(p["cuanto_pedir"] and not p["dura_dias"] for p in productos):
+        unidad = "día" if a.cubrir == 1 else "días"
+        avisos.insert(0, f"Calculado para {a.cubrir} {unidad}; si algo se echa a perder, dime cuánto dura.")
     return {"desde": str(primera), "hasta": str(ultima), "contado_al": str(hoy), "cubre_dias": a.cubrir,
             "productos": productos, "falta_saber_cuanto_tarda_el_proveedor": faltan_dias,
             "minimo_en_pesos_sin_revisar": sin_convertir,
@@ -118,13 +181,15 @@ def excel(r, ruta):
     hoja(b, "Qué pedir", "Qué pedir", f"Con lo que tenías al {r['contado_al']}.",
          [("Producto", 30, None), ("Qué hacer", 18, None), ("Cuánto pedir", 13, "#,##0"), ("Tienes", 10, "#,##0"),
           ("En camino", 11, "#,##0"), ("Pide cuando te queden", 15, "#,##0"), ("Vendes al día", 12, "0.0"),
-          ("Tarda en llegar (días)", 14, "0"), ("Te toca pedir el", 14, "dd/mm/yyyy")],
+          ("Tarda en llegar (días)", 14, "0"), ("Te toca pedir el", 14, "dd/mm/yyyy"), ("Compra para (días)", 13, "0")],
          [(p["producto"], p["estado"], p["cuanto_pedir"], p["tienes"], p["en_camino"], p["pide_cuando_te_queden"],
-           p["vendes_al_dia"], p["tarda_en_llegar"], date.fromisoformat(p["te_toca_pedir_el"])) for p in r["productos"]])
+           p["vendes_al_dia"], p["tarda_en_llegar"], date.fromisoformat(p["te_toca_pedir_el"]), p["cubre_dias"]) for p in r["productos"]])
     notas(b, [f"Ventas del {r['desde']} al {r['hasta']}.",
               "Pide cuando te queden: lo más que vendiste en los días que tarda en llegar tu proveedor.",
-              f"Cuánto pedir: lo que falta para llegar a ese punto más {r['cubre_dias']} días de venta normal, "
+              "Cuánto pedir: lo que falta para llegar a ese punto más los días de venta de la columna Compra para, "
               "redondeado a cajas y a la compra mínima si las diste.",
+              *(["En lo que tiene vida útil no se pide más de lo que vendes en esos días, salvo que la caja o la compra mínima obliguen."]
+                if any(p["dura_dias"] for p in r["productos"]) else []),
               "Si un producto se te acabó, tus ventas se ven más bajas de lo que la gente quería comprar. Súbele.",
               *r["avisos"]])
     b.save(ruta)

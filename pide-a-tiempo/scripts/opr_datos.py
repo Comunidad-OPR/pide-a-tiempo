@@ -136,7 +136,7 @@ CANTIDAD = ["cantidad", "piezas", "pzas", "pza", "cant", "unidades", "vendidas",
 FECHA = ["fecha", "dia", "fecha de venta", "date", "fecha de compra"]
 
 
-def cargar(ruta, columnas, necesarias, forzadas=None):
+def cargar(ruta, columnas, necesarias, forzadas=None, crudo=None):
     """Busca la tabla que trae las columnas necesarias y regresa sus renglones como diccionarios.
 
     columnas: {"producto": ["producto", "articulo"]}. Primero busca encabezados iguales y luego parecidos.
@@ -168,6 +168,8 @@ def cargar(ruta, columnas, necesarias, forzadas=None):
         raise Problema("No encontré las columnas " + ", ".join(necesarias) + ". Encabezados que veo: "
                        + (", ".join(vistos) or "ninguno") + ".")
     _, i, pos, filas = mejor
+    if crudo is not None:  # la tabla escogida tal cual, para leer columnas que no se piden por nombre parecido
+        crudo.update(encabezado=filas[i], filas=filas)
     salida = []
     for n, f in enumerate(filas[i + 1:], i + 2):
         if any(c not in (None, "") for c in f):
