@@ -47,6 +47,7 @@ def revisar(a):
     primera = max(min(v["fecha"] for v in ventas), ultima - timedelta(days=a.historia - 1))
     dias = (ultima - primera).days + 1
 
+    sin_convertir = []
     productos, faltan_dias, sin_ventas = [], [], []
     renglones, _ = cargar(a.existencias, EXISTENCIAS, ["producto", "existencia"])
     for r in renglones:
@@ -79,7 +80,14 @@ def revisar(a):
         faltan = (cuento - punto) / diario
         pedir = 0
         if faltan <= 7:
-            pedir = max(punto + diario * a.cubrir - cuento, leer_total(r.get("minimo")) or 0, 1)
+            minimo = leer_total(r.get("minimo")) or 0
+            if "$" in str(r.get("minimo") or ""):  # mínimo de compra en pesos, no en piezas
+                if costo:
+                    minimo = math.ceil(minimo / costo)
+                else:
+                    sin_convertir.append(nombre)
+                    minimo = 0
+            pedir = max(punto + diario * a.cubrir - cuento, minimo, 1)
             pedir = int(arriba(pedir, leer_total(r.get("multiplo")) or 1))
         productos.append({
             "producto": nombre, "estado": "pide ya" if faltan <= 0 else "pide esta semana" if faltan <= 7 else "vas bien",
@@ -96,6 +104,7 @@ def revisar(a):
     en_lista = {llano(r["producto"]) for r in renglones}
     return {"desde": str(primera), "hasta": str(ultima), "contado_al": str(hoy), "cubre_dias": a.cubrir,
             "productos": productos, "falta_saber_cuanto_tarda_el_proveedor": faltan_dias,
+            "minimo_en_pesos_sin_revisar": sin_convertir,
             "sin_ventas_en_estos_dias": sin_ventas,
             "cuesta_pedir_todo": round(sum(p["cuesta_el_pedido"] for p in productos), 2)
             if all(p["cuesta_el_pedido"] is not None for p in productos) else None,

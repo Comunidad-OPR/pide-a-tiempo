@@ -22,7 +22,7 @@ Hay que pedir cuando lo que queda apenas alcanza para lo que se va a vender mien
 Para `revisar` hacen falta **dos archivos**:
 
 - **Ventas:** fecha, producto y cantidad. De preferencia, los últimos cuatro meses.
-- **Existencias:** producto, cuánto hay hoy y cuántos días tarda en llegar. Si también dice piezas por caja, compra mínima o lo que viene en camino, se toma en cuenta, y con el costo también sabe cuánto dinero necesita.
+- **Existencias:** producto, cuánto hay hoy y cuántos días tarda en llegar. Si también dice piezas por caja, compra mínima (en piezas, o en pesos con el signo $) o lo que viene en camino, se toma en cuenta, y con el costo también sabe cuánto dinero necesita.
 
 Úsalos tal como vienen. Si te pega texto o te manda fotos, pásalo a un CSV con esas columnas y pregunta al final lo que no se lea. Si no ha subido nada, pide los dos archivos, o ofrécele empezar con el producto que más se le acaba y la cuenta rápida.
 
