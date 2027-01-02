@@ -118,9 +118,9 @@ def excel(r, ruta):
     hoja(b, "Qué pedir", "Qué pedir", f"Con lo que tenías al {r['contado_al']}.",
          [("Producto", 30, None), ("Qué hacer", 18, None), ("Cuánto pedir", 13, "#,##0"), ("Tienes", 10, "#,##0"),
           ("En camino", 11, "#,##0"), ("Pide cuando te queden", 15, "#,##0"), ("Vendes al día", 12, "0.0"),
-          ("Tarda en llegar (días)", 14, "0"), ("Te toca pedir el", 14, None)],
+          ("Tarda en llegar (días)", 14, "0"), ("Te toca pedir el", 14, "dd/mm/yyyy")],
          [(p["producto"], p["estado"], p["cuanto_pedir"], p["tienes"], p["en_camino"], p["pide_cuando_te_queden"],
-           p["vendes_al_dia"], p["tarda_en_llegar"], p["te_toca_pedir_el"]) for p in r["productos"]])
+           p["vendes_al_dia"], p["tarda_en_llegar"], date.fromisoformat(p["te_toca_pedir_el"])) for p in r["productos"]])
     notas(b, [f"Ventas del {r['desde']} al {r['hasta']}.",
               "Pide cuando te queden: lo más que vendiste en los días que tarda en llegar tu proveedor.",
               f"Cuánto pedir: lo que falta para llegar a ese punto más {r['cubre_dias']} días de venta normal, "
