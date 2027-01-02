@@ -1,4 +1,4 @@
-<picture><source media="(max-width: 600px)" srcset="arte/pide-a-tiempo-portada-cel.webp"><img src="arte/pide-a-tiempo-portada.webp" width="100%" alt="Pide a tiempo, skill gratis de OPR. Una hoja de bodega con lo que queda de tres productos. De croqueta adulto quedan 20 y hay que pedir 84 a más tardar el lunes 4."></picture>
+<picture><source media="(max-width: 600px)" srcset="arte/pide-a-tiempo-portada-cel.webp"><img src="arte/pide-a-tiempo-portada.webp" width="100%" alt="Pide a tiempo, skill gratis de OPR Solutions: qué pedir, cuánto y qué día. En Florería Jacaranda quedan 42 anturios y se pide al llegar a 48: 5 cajas, 100 tallos, 900 pesos, llega el viernes 15."></picture>
 
 <p align="center">
   <a href="#instálala-en-claude"><img src="arte/boton-descargar-azul.webp" height="52" alt="Instalar en Claude"></a>
