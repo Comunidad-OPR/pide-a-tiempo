@@ -1,4 +1,4 @@
-<picture><source media="(max-width: 600px)" srcset="arte/pide-a-tiempo-portada-cel.webp"><img src="arte/pide-a-tiempo-portada.webp" width="100%" alt="Pide a tiempo, skill gratis de OPR. Tres productos con lo que queda de cada uno y una raya que marca cuándo pedir. De croqueta adulto quedan 14 y hay que pedir 92."></picture>
+<picture><source media="(max-width: 600px)" srcset="arte/pide-a-tiempo-portada-cel.webp"><img src="arte/pide-a-tiempo-portada.webp" width="100%" alt="Pide a tiempo, skill gratis de OPR. Una hoja de bodega con lo que queda de tres productos. De croqueta adulto quedan 20 y hay que pedir 84 a más tardar el lunes 4."></picture>
 
 <p align="center">
   <a href="https://github.com/Comunidad-OPR/pide-a-tiempo/releases/latest/download/pide-a-tiempo.zip"><img src="arte/boton-descargar-azul.webp" height="52" alt="Descargar gratis"></a>
